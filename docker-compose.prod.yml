@@ -1,0 +1,44 @@
+# Deploiement production (VPS). Usage :
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Necessite un fichier .env a la racine avec DB_PASSWORD=...
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: minierp
+      POSTGRES_USER: minierp
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?definir DB_PASSWORD dans .env}
+    # Pas de port expose : la base n'est joignable que par le backend.
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minierp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/minierp
+      SPRING_DATASOURCE_USERNAME: minierp
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    # Pas de port expose : seul nginx (frontend) le joint via le reseau Docker.
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

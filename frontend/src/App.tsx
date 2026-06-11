@@ -1,39 +1,44 @@
 import { useState } from 'react';
+import { DashboardPage } from './features/dashboard/DashboardPage';
 import { ClientsPage } from './features/clients/ClientsPage';
 import { ArticlesPage } from './features/articles/ArticlesPage';
 import { DevisPage } from './features/devis/DevisPage';
 
-type Page = 'clients' | 'articles' | 'devis';
+type Page = 'dashboard' | 'clients' | 'articles' | 'devis';
+
+const PAGES: { id: Page; label: string }[] = [
+  { id: 'dashboard', label: 'Tableau de bord' },
+  { id: 'clients', label: 'Clients' },
+  { id: 'articles', label: 'Articles' },
+  { id: 'devis', label: 'Devis' },
+];
 
 function App() {
-  const [page, setPage] = useState<Page>('clients');
+  const [page, setPage] = useState<Page>('dashboard');
 
   return (
-    <main>
-      <nav className="tabs">
-        <button
-          className={page === 'clients' ? 'tab active' : 'tab'}
-          onClick={() => setPage('clients')}
-        >
-          Clients
-        </button>
-        <button
-          className={page === 'articles' ? 'tab active' : 'tab'}
-          onClick={() => setPage('articles')}
-        >
-          Articles
-        </button>
-        <button
-          className={page === 'devis' ? 'tab active' : 'tab'}
-          onClick={() => setPage('devis')}
-        >
-          Devis
-        </button>
-      </nav>
-      {page === 'clients' && <ClientsPage />}
-      {page === 'articles' && <ArticlesPage />}
-      {page === 'devis' && <DevisPage />}
-    </main>
+    <>
+      <header className="topbar">
+        <span className="brand">Mini ERP</span>
+        <nav className="tabs">
+          {PAGES.map((p) => (
+            <button
+              key={p.id}
+              className={page === p.id ? 'tab active' : 'tab'}
+              onClick={() => setPage(p.id)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <main>
+        {page === 'dashboard' && <DashboardPage />}
+        {page === 'clients' && <ClientsPage />}
+        {page === 'articles' && <ArticlesPage />}
+        {page === 'devis' && <DevisPage />}
+      </main>
+    </>
   );
 }
 

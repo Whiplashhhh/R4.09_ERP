@@ -122,6 +122,11 @@ npm run build              # build de prod
 npm run lint               # lint
 ```
 
+Déploiement production (sur le VPS, voir README) :
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
 > Mets à jour cette section dès qu'une commande change.
 
 ---

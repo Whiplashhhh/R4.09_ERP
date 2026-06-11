@@ -15,7 +15,11 @@ interface ApiError {
 /** Extrait un message lisible d'une erreur axios (message + erreurs de champs). */
 export function getApiErrorMessage(error: unknown): string {
   if (axios.isAxiosError<ApiError>(error) && error.response) {
-    const { message, fieldErrors } = error.response.data;
+    const { message, fieldErrors } = error.response.data ?? {};
+    if (!message) {
+      // Erreur sans format ApiError (ex. 500 inattendu) : message generique plutot que "undefined"
+      return `Erreur serveur (${error.response.status})`;
+    }
     const details = fieldErrors
       ? ' : ' +
         Object.entries(fieldErrors)

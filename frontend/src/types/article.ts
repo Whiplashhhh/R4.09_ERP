@@ -8,3 +8,6 @@ export interface Article {
 }
 
 export type ArticleRequest = Omit<Article, 'id'>;
+
+/** En dessous ou égal à ce seuil, un article est considéré en stock bas. */
+export const SEUIL_STOCK_BAS = 5;

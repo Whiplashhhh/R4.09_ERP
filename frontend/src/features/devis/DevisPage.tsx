@@ -79,7 +79,11 @@ export function DevisPage() {
                 {d.clientNom} {d.clientPrenom}
               </td>
               <td>{new Date(d.date).toLocaleDateString('fr-FR')}</td>
-              <td>{d.statut}</td>
+              <td>
+                <span className={`badge ${d.statut === 'ACCEPTE' ? 'accepte' : 'brouillon'}`}>
+                  {d.statut === 'ACCEPTE' ? 'Accepté' : 'Brouillon'}
+                </span>
+              </td>
               <td>{d.total.toFixed(2)} €</td>
               <td className="actions">
                 <button
@@ -89,11 +93,13 @@ export function DevisPage() {
                   {detailId === d.id ? 'Masquer' : 'Détail'}
                 </button>
                 {d.statut === 'BROUILLON' && (
-                  <button onClick={() => handleAccepter(d)}>Accepter</button>
+                  <>
+                    <button onClick={() => handleAccepter(d)}>Accepter</button>
+                    <button className="danger" onClick={() => handleDelete(d)}>
+                      Supprimer
+                    </button>
+                  </>
                 )}
-                <button className="danger" onClick={() => handleDelete(d)}>
-                  Supprimer
-                </button>
               </td>
             </tr>
           ))}

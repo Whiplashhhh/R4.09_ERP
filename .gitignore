@@ -1,0 +1,2 @@
+# Secrets de deploiement (mot de passe DB) — ne jamais committer
+.env

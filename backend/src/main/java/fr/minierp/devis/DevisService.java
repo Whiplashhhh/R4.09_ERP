@@ -10,6 +10,7 @@ import fr.minierp.article.Article;
 import fr.minierp.article.ArticleRepository;
 import fr.minierp.client.Client;
 import fr.minierp.client.ClientRepository;
+import fr.minierp.common.ConflictException;
 import fr.minierp.common.NotFoundException;
 
 @Service
@@ -52,12 +53,31 @@ public class DevisService {
 
     public DevisResponse accepter(Long id) {
         Devis devis = getOrThrow(id);
+        if (devis.getStatut() == StatutDevis.ACCEPTE) {
+            throw new ConflictException("Le devis n°" + id + " est déjà accepté.");
+        }
+        // Decremente le stock ligne par ligne ; un meme article peut apparaitre sur
+        // plusieurs lignes, le controle se fait donc sur le stock deja decremente.
+        // En cas de stock insuffisant, l'exception annule toute la transaction.
+        for (LigneDevis ligne : devis.getLignes()) {
+            Article article = ligne.getArticle();
+            if (article.getQuantiteStock() < ligne.getQuantite()) {
+                throw new ConflictException("Stock insuffisant pour « " + article.getLibelle()
+                        + " » : " + article.getQuantiteStock() + " en stock, "
+                        + ligne.getQuantite() + " demandé(s).");
+            }
+            article.setQuantiteStock(article.getQuantiteStock() - ligne.getQuantite());
+        }
         devis.setStatut(StatutDevis.ACCEPTE);
         return DevisResponse.from(devis);
     }
 
     public void delete(Long id) {
-        repository.delete(getOrThrow(id));
+        Devis devis = getOrThrow(id);
+        if (devis.getStatut() == StatutDevis.ACCEPTE) {
+            throw new ConflictException("Le devis n°" + id + " est accepté et ne peut plus être supprimé.");
+        }
+        repository.delete(devis);
     }
 
     private Devis getOrThrow(Long id) {

@@ -5,16 +5,20 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import fr.minierp.common.ConflictException;
 import fr.minierp.common.NotFoundException;
+import fr.minierp.devis.DevisRepository;
 
 @Service
 @Transactional
 public class ClientService {
 
     private final ClientRepository repository;
+    private final DevisRepository devisRepository;
 
-    public ClientService(ClientRepository repository) {
+    public ClientService(ClientRepository repository, DevisRepository devisRepository) {
         this.repository = repository;
+        this.devisRepository = devisRepository;
     }
 
     @Transactional(readOnly = true)
@@ -42,7 +46,12 @@ public class ClientService {
     }
 
     public void delete(Long id) {
-        repository.delete(getOrThrow(id));
+        Client client = getOrThrow(id);
+        if (devisRepository.existsByClientId(id)) {
+            throw new ConflictException("Suppression impossible : " + client.getPrenom() + " "
+                    + client.getNom() + " a au moins un devis. Supprimez d'abord ses devis.");
+        }
+        repository.delete(client);
     }
 
     private Client getOrThrow(Long id) {

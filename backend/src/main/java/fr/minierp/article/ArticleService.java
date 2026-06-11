@@ -5,16 +5,20 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import fr.minierp.common.ConflictException;
 import fr.minierp.common.NotFoundException;
+import fr.minierp.devis.DevisRepository;
 
 @Service
 @Transactional
 public class ArticleService {
 
     private final ArticleRepository repository;
+    private final DevisRepository devisRepository;
 
-    public ArticleService(ArticleRepository repository) {
+    public ArticleService(ArticleRepository repository, DevisRepository devisRepository) {
         this.repository = repository;
+        this.devisRepository = devisRepository;
     }
 
     @Transactional(readOnly = true)
@@ -43,7 +47,12 @@ public class ArticleService {
     }
 
     public void delete(Long id) {
-        repository.delete(getOrThrow(id));
+        Article article = getOrThrow(id);
+        if (devisRepository.existsByLignesArticleId(id)) {
+            throw new ConflictException("Suppression impossible : l'article « " + article.getLibelle()
+                    + " » est utilisé dans au moins un devis.");
+        }
+        repository.delete(article);
     }
 
     private Article getOrThrow(Long id) {

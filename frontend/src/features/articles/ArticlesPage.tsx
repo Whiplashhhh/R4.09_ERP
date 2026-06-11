@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { articleApi } from '../../api/articleApi';
 import { getApiErrorMessage } from '../../api/http';
+import { SEUIL_STOCK_BAS } from '../../types/article';
 import type { Article, ArticleRequest } from '../../types/article';
 import { ArticleForm } from './ArticleForm';
 
@@ -73,7 +74,9 @@ export function ArticlesPage() {
             <tr key={a.id}>
               <td>{a.libelle}</td>
               <td>{a.gencod}</td>
-              <td>{a.quantiteStock}</td>
+              <td className={a.quantiteStock <= SEUIL_STOCK_BAS ? 'stock-bas' : ''}>
+                {a.quantiteStock}
+              </td>
               <td>{a.prixTtc.toFixed(2)} €</td>
               <td className="actions">
                 <button onClick={() => setEditing(a)}>Modifier</button>
