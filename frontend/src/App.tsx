@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { ClientsPage } from './features/clients/ClientsPage';
 import { ArticlesPage } from './features/articles/ArticlesPage';
+import { DevisPage } from './features/devis/DevisPage';
 
-type Page = 'clients' | 'articles';
+type Page = 'clients' | 'articles' | 'devis';
 
 function App() {
   const [page, setPage] = useState<Page>('clients');
@@ -22,9 +23,16 @@ function App() {
         >
           Articles
         </button>
+        <button
+          className={page === 'devis' ? 'tab active' : 'tab'}
+          onClick={() => setPage('devis')}
+        >
+          Devis
+        </button>
       </nav>
       {page === 'clients' && <ClientsPage />}
       {page === 'articles' && <ArticlesPage />}
+      {page === 'devis' && <DevisPage />}
     </main>
   );
 }
