@@ -89,6 +89,24 @@ input {
   border-radius: 4px;
 }
 
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 0.5rem;
+}
+
+button.tab {
+  background: transparent;
+  color: #1a1a2e;
+}
+
+button.tab.active {
+  background: #2f6fed;
+  color: #fff;
+}
+
 .error {
   background: #fdecea;
   color: #b3261e;
