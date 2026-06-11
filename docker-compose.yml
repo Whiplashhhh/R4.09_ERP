@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: minierp
+      POSTGRES_USER: minierp
+      POSTGRES_PASSWORD: minierp
+    ports:
+      # Hote 5433 -> conteneur 5432 (evite le conflit si un Postgres tourne deja en 5432).
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minierp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/minierp
+      SPRING_DATASOURCE_USERNAME: minierp
+      SPRING_DATASOURCE_PASSWORD: minierp
+    ports:
+      # Hote 8081 -> conteneur 8080 (evite le conflit si 8080 est deja pris).
+      - "8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      # URL appelee depuis le navigateur (cote hote), pas depuis le conteneur.
+      VITE_API_URL: http://localhost:8081/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
